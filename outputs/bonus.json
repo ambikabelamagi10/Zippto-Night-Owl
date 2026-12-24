@@ -1,0 +1,91 @@
+{
+ "scenario": [
+  {
+   "city": "Bengaluru",
+   "now_orders": 10070,
+   "now_total": -17815.72279999929,
+   "fee_orders": 9552.380109565951,
+   "fee_total": 75430.20366697642,
+   "fee_per_order": 7.896482635928511,
+   "fee_orders_per_store_night": 42.64455406056228,
+   "breakeven_orders_per_store_night": 37.19835883027347,
+   "two_store_total": 333030.2036669764
+  },
+  {
+   "city": "Gurugram",
+   "now_orders": 5239,
+   "now_total": -265379.95180000004,
+   "fee_orders": 4726.670616113744,
+   "fee_total": -226502.27529715636,
+   "fee_per_order": -47.92004641173536,
+   "fee_orders_per_store_night": 21.101208107650642,
+   "breakeven_orders_per_store_night": 37.65648803866216,
+   "two_store_total": 31097.72470284364
+  },
+  {
+   "city": "Hyderabad",
+   "now_orders": 5061,
+   "now_total": -263896.17439999996,
+   "fee_orders": 4809.420530688823,
+   "fee_total": -210871.098794961,
+   "fee_per_order": -43.845427416753516,
+   "fee_orders_per_store_night": 21.470627369146534,
+   "breakeven_orders_per_store_night": 36.347738176636696,
+   "two_store_total": 46728.901205039
+  },
+  {
+   "city": "Mumbai",
+   "now_orders": 8973,
+   "now_total": -84421.58059999935,
+   "fee_orders": 8220.49040614007,
+   "fee_total": -6085.745862136246,
+   "fee_per_order": -0.7403142101583945,
+   "fee_orders_per_store_night": 36.69861788455388,
+   "breakeven_orders_per_store_night": 37.137298318507256,
+   "two_store_total": 251514.25413786375
+  }
+ ],
+ "fee_ci": {
+  "Bengaluru": [
+   42433.049565864,
+   108427.35776808744
+  ],
+  "Gurugram": [
+   -249830.08191046183,
+   -203174.4686838509
+  ],
+  "Hyderabad": [
+   -234934.21535382918,
+   -186807.98223609306
+  ],
+  "Mumbai": [
+   -36899.40493597783,
+   24727.913211705338
+  ]
+ },
+ "late_refund": 12.91613945404355,
+ "signup_gap_days": -2.9516297402540204,
+ "weekly": [
+  3946.0,
+  3766.0,
+  3791.0,
+  3560.0,
+  3538.0,
+  3637.0,
+  3567.0,
+  3538.0
+ ],
+ "backtest_mape": {
+  "mean_4w": 2.510228013219541,
+  "last_week": 1.5314873579673527,
+  "trend": 2.948929187484188
+ },
+ "forecast": {
+  "per_week": 3570.0,
+  "lo": 3443.4341345897833,
+  "hi": 3696.5658654102167,
+  "four_weeks": 14280.0,
+  "lo4": 13959.810873018716,
+  "hi4": 14600.189126981284
+ }
+}
