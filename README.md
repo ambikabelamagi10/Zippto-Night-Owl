@@ -4,8 +4,8 @@ Does midnight-to-4 AM delivery burn cash or build a habit? Analysis of 340,249 r
 
 **Answer:** nights lose ₹21.52 per order. End free night delivery, keep nights in Bengaluru and Mumbai with the ₹25 fee, and pause Gurugram and Hyderabad.
 
-- **Report and CFO memo:** [report/Zippto_Night_Owl_Report.pdf](report/Zippto_Night_Owl_Report.pdf)
-- **Live dashboard:** ADD_YOUR_STREAMLIT_LINK_HERE
+- **Report and CFO memo:** [Zippto Night Owl Report](report/Zippto%20Night%20Owl%20Report.pdf)
+- **Live dashboard:** PASTE_YOUR_LINK
 - **12 answers with queries:** [outputs/answer_table.md](outputs/answer_table.md)
 
 ## Files
