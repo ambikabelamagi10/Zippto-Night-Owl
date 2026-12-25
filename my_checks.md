@@ -8,4 +8,4 @@ Date: 25 December 2026
 3. Night AOV: dashboard ₹475.08, report ₹475.08
 4. Night margin per order: dashboard -₹21.52, report -₹21.52
 
-All three night numbers match the report.
+All three night numbers match the report respectively.
