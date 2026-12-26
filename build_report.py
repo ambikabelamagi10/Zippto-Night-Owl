@@ -1,4 +1,4 @@
-"""Builds report/Zippto_Night_Owl_Report.pdf from outputs/*.json and the SQL answers."""
+"""Builds report/Zippto Night Owl Report.pdf from outputs/*.json and the SQL answers."""
 import json, pathlib, re, html
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt, matplotlib as mpl
 from reportlab.lib.pagesizes import A4
@@ -9,20 +9,26 @@ from reportlab.pdfbase import pdfmetrics; from reportlab.pdfbase.ttfonts import 
 from reportlab.platypus import *
 root=pathlib.Path(__file__).parent; X=json.load(open(root/"outputs/experiment.json")); B=json.load(open(root/"outputs/bonus.json")); E=X["effects"]
 fd=pathlib.Path(mpl.get_data_path())/"fonts/ttf"
-for n,f in [("D","DejaVuSans"),("DB","DejaVuSans-Bold"),("M","DejaVuSansMono")]: pdfmetrics.registerFont(TTFont(n,str(fd/f"{f}.ttf")))
+# Calibri on Windows, otherwise Carlito (same letter widths as Calibri), otherwise DejaVu Sans
+pairs=[("C:/Windows/Fonts/calibri.ttf","C:/Windows/Fonts/calibrib.ttf"),("/usr/share/fonts/truetype/crosextra/Carlito-Regular.ttf","/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf"),(str(fd/"DejaVuSans.ttf"),str(fd/"DejaVuSans-Bold.ttf"))]
+reg,bold=next(x for x in pairs if pathlib.Path(x[0]).exists())
+pdfmetrics.registerFont(TTFont("D",reg)); pdfmetrics.registerFont(TTFont("DB",bold)); pdfmetrics.registerFont(TTFont("M",str(fd/"DejaVuSansMono.ttf")))
 pdfmetrics.registerFontFamily("D",normal="D",bold="DB",italic="D",boldItalic="DB")
+from matplotlib import font_manager as fm
+fm.fontManager.addfont(reg); fm.fontManager.addfont(bold); plt.rcParams["font.family"]=fm.FontProperties(fname=reg).get_name()
+NAVY=colors.HexColor("#17365d")
 INK=colors.HexColor("#1f1f1f"); BL="#257de0"; OR="#f47230"
-P_=PS("p",alignment=4,fontName="D",fontSize=9.5,leading=14,textColor=INK,spaceAfter=6); H1=PS("h1",alignment=0,keepWithNext=1,parent=P_,fontName="DB",fontSize=16,leading=21,spaceAfter=8)
-H2=PS("h2",alignment=0,keepWithNext=1,parent=P_,fontName="DB",fontSize=11,leading=15,spaceBefore=6,spaceAfter=4); CAP=PS("cap",parent=P_,alignment=1,fontSize=8,leading=11,spaceBefore=3,spaceAfter=9,textColor=colors.HexColor("#555555"))
-SM=PS("s",alignment=0,parent=P_,fontSize=8,leading=11,spaceAfter=0); SB=PS("sb",parent=SM,fontName="DB")
-CD=PS("c",alignment=0,parent=P_,fontName="M",fontSize=6.4,leading=7.9,spaceAfter=0)
+P_=PS("p",alignment=4,fontName="D",fontSize=11,leading=15,textColor=INK,spaceAfter=7); H1=PS("h1",alignment=0,keepWithNext=1,parent=P_,fontName="DB",fontSize=18,leading=22,spaceAfter=4,textColor=NAVY,borderWidth=0)
+H2=PS("h2",alignment=0,keepWithNext=1,parent=P_,fontName="DB",fontSize=13,leading=17,spaceBefore=8,spaceAfter=4,textColor=NAVY); CAP=PS("cap",parent=P_,alignment=1,fontSize=9.5,leading=12,spaceBefore=3,spaceAfter=9,textColor=colors.HexColor("#555555"))
+SM=PS("s",alignment=0,parent=P_,fontSize=9.5,leading=12,spaceAfter=0); SB=PS("sb",parent=SM,fontName="DB")
+CD=PS("c",alignment=0,parent=P_,fontName="M",fontSize=7.4,leading=10,spaceAfter=0)
 p=lambda t,s=P_:Paragraph(t,s)
 def tbl(rows,w,right=()):
     R=PS("r",parent=SM,alignment=2); RB=PS("rb",parent=SB,alignment=2)
     d=[[p(str(c),(RB if j in right else SB) if i==0 else (R if j in right else SM)) for j,c in enumerate(r)] for i,r in enumerate(rows)]
     t=Table(d,colWidths=[x*174/sum(w)*mm for x in w],repeatRows=1); t.setStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#eef3fb")),("LINEBELOW",(0,0),(-1,-1),.4,colors.HexColor("#d5d5d5")),("VALIGN",(0,0),(-1,-1),"MIDDLE"),("TOPPADDING",(0,0),(-1,-1),3),("BOTTOMPADDING",(0,0),(-1,-1),4)]); return t
-def bl(items): return ListFlowable([ListItem(p(i),leftIndent=12) for i in items],bulletType="bullet",bulletFontSize=6,bulletOffsetY=-3,leftIndent=12)
-plt.rcParams.update({"font.size":8,"axes.spines.top":False,"axes.spines.right":False,"axes.edgecolor":"#999","axes.grid":True,"axes.grid.axis":"y","grid.color":"#e8e8e8","axes.axisbelow":True})
+def bl(items): return ListFlowable([ListItem(p(i),leftIndent=14) for i in items],bulletType="bullet",bulletFontSize=11,leftIndent=14,start="•")
+plt.rcParams.update({"font.size":9.5,"axes.spines.top":False,"axes.spines.right":False,"axes.edgecolor":"#999","axes.grid":True,"axes.grid.axis":"y","grid.color":"#e8e8e8","axes.axisbelow":True})
 fg=root/"report/figs"; fg.mkdir(parents=True,exist_ok=True)
 def save(f,n): f.tight_layout(); f.savefig(fg/n,dpi=200); plt.close(f)
 # margin waterfall
@@ -30,8 +36,8 @@ f,a=plt.subplots(figsize=(6.7,2.5)); st=[("Goods margin\n(22%)",102.13),("Delive
 for i,(n,v) in enumerate(st): a.bar(i,v,bottom=run,color=BL if v>0 else OR,width=.55); a.text(i,max(run,run+v)+3,f"{v:+.2f}",ha="center"); run+=v
 a.bar(5,run,color="#555",width=.55); a.text(5,4,f"{run:.2f}",ha="center",weight="bold"); a.axhline(0,color="#666",lw=.8); a.set_xticks(range(6),[s[0] for s in st]+["Margin per\nnight order"]); a.set_ylabel("₹ per order"); a.set_ylim(-32,132); save(f,"margin.png")
 W=X["weekly"]; f,(a,b)=plt.subplots(1,2,figsize=(6.7,2.4)); w=[r["week"] for r in W]
-a.plot(w,[r["free"] for r in W],"o-",color=BL,ms=4); a.plot(w,[r["control"] for r in W],"o-",color=OR,ms=4); a.set_ylim(0,.125); a.set_title("Night orders per assigned user",fontsize=8.5,loc="left"); a.text(2.2,.109,"Free delivery"); a.text(2.2,.066,"Control"); a.set_xlabel("Week since launch")
-b.errorbar(w,[r["lift"] for r in W],yerr=[[r["lift"]-r["lift_lo"] for r in W],[r["lift_hi"]-r["lift"] for r in W]],fmt="o-",color=BL,ecolor="#999",ms=4,capsize=2); b.axhline(0,color="#666",lw=.8); b.set_title("Lift %, with 95% confidence interval",fontsize=8.5,loc="left"); b.set_xlabel("Week since launch"); save(f,"weekly.png")
+a.plot(w,[r["free"] for r in W],"o-",color=BL,ms=4); a.plot(w,[r["control"] for r in W],"o-",color=OR,ms=4); a.set_ylim(0,.125); a.set_title("Night orders per assigned user",fontsize=10,loc="left"); a.text(2.2,.109,"Free delivery"); a.text(2.2,.066,"Control"); a.set_xlabel("Week since launch")
+b.errorbar(w,[r["lift"] for r in W],yerr=[[r["lift"]-r["lift_lo"] for r in W],[r["lift_hi"]-r["lift"] for r in W]],fmt="o-",color=BL,ecolor="#999",ms=4,capsize=2); b.axhline(0,color="#666",lw=.8); b.set_title("Lift %, with 95% confidence interval",fontsize=10,loc="left"); b.set_xlabel("Week since launch"); a.set_xticks(w); b.set_xticks(w); save(f,"weekly.png")
 S={r["city"]:r for r in B["scenario"]}; cs=["Bengaluru","Mumbai","Hyderabad","Gurugram"]
 f,a=plt.subplots(figsize=(6.7,2.2))
 for k,(key,c,l) in enumerate([("now_total",BL,"Today"),("fee_total",OR,"Everyone pays ₹25")]):
@@ -41,7 +47,7 @@ img=lambda n,h:Image(str(fg/n),width=174*mm,height=174*mm*h/6.7)
 # ---------- CFO memo ----------
 MEMO=[p("6. CFO memo (M6): keep two cities, end free delivery",H1),
 p("<b>To:</b> CFO, Zippto &nbsp;&nbsp; <b>From:</b> Ambika &nbsp;&nbsp; <b>Data:</b> 28 Sep to 22 Nov 2026 (8 weeks since launch)"),
-p("<b>Decision.</b> Stop free night delivery everywhere now. Keep nights in Bengaluru and Mumbai with the ₹25 fee. Pause nights in Gurugram and Hyderabad."),
+p("<b>Decision.</b> Stop free night delivery everywhere now. Keep nights in Bengaluru and Mumbai with the ₹25 fee. Pause full nights in Gurugram and Hyderabad. If you want one more try there first, test 12 to 1 AM only (section 8)."),
 p("You are right that nights lose money: <b>₹21.52 per order, ₹6.32 lakh in 8 weeks</b>. Growth is right that customers come back: 85.7% of night buyers ordered at night again. But free delivery is not what builds that habit, and two cities are too quiet to pay for their stores."),
 p("Three pieces of evidence",H2),
 p("<b>1. The loss comes from the store bill, not the order.</b> A night order earns ₹48.71 after rider and packaging. The ₹2,300 nightly cost per store then takes ₹70.23 per order. With the fee, a store needs about 37 orders a night to break even. Bengaluru would get 43, Mumbai 37, and Gurugram and Hyderabad only 21."),
@@ -100,11 +106,18 @@ p("This cuts both ways. Nights do not lift daytime orders, so Growth cannot coun
 p("Night demand for the next 4 weeks",H2),
 p(f"If nothing changes, expect about <b>{F['per_week']:,.0f} night orders a week</b> (95% range {F['lo']:,.0f} to {F['hi']:,.0f}), or {F['four_weeks']:,.0f} over 4 weeks ({F['lo4']:,.0f} to {F['hi4']:,.0f}). This is the average of the last 4 weeks, because demand has been flat since week 4 of the launch. On past weeks its average error was {B['backtest_mape']['mean_4w']:.1f}%, against {B['backtest_mape']['trend']:.1f}% for a trend line and {B['backtest_mape']['last_week']:.1f}% for repeating the last week. With only 4 test weeks, these are too close to call, and the 4-week average is steadier."),
 p("Ending free delivery would lower demand somewhat, by up to 7% using the 8-week average and less if the lift has already gone. Eight weeks of data cannot show seasonal changes."),
+p("Two ideas to test in Gurugram and Hyderabad",H2),
+p("These two ideas are mine. The numbers behind them were worked out with Claude."),
+bl(["<b>Open only from 12 to 1 AM.</b> This one hour already brings about 41% of night orders in these cities. With the ₹25 fee, a store would earn about ₹510 to ₹570 in that hour before store cost. A full night costs ₹2,300, so an hour's share is ₹575. If the cost really falls with the hours, the loss almost disappears. If the store must still pay for the full night, the idea does not work.",
+"<b>Give nearby orders to one rider.</b> If two orders share a trip, the ₹58 rider cost could drop to ₹29 each. This alone is not enough: even if every order were shared, a full night would earn about ₹1,900 to ₹2,000 against the ₹2,300 cost. It could help together with the shorter hours. The data has no customer locations, so we cannot yet say how many orders are close enough."]),
+p("I would not move to fewer stores without checking distances, because riders may have to travel further and deliver late."),
 p("Ask the data",H2),p("The dashboard has a chat tab that answers questions such as “margin per night order by city”. It matches keywords to filters and calculates from the clean data. It is not a language model, so it cannot make up a number, but it only understands the listed metrics."),
 ] 
 AI=[p("7. AI judgment (M7)",H1),
-p("<b>Where AI helped.</b> I used Claude for most of the build: the SQL and Python, the dashboard code, the statistics, and the first draft of this report and memo."),
-p("<b>How it was checked.</b> All 12 answers were calculated twice: once in SQL and once in separate pandas code (verify.py) that finds test orders by customer and city by store instead of using the same cleaning steps. All 12 match. The night store cost shares were also checked to add back to the full bill."),
+p("<b>Where AI helped.</b> I used Claude for most of the build: the SQL and Python, the dashboard code, the statistics, and the first draft of this report and memo. When I was stuck, I also asked it to explain things in simple words, such as what an A/B test is and why the order times had to be changed to IST. I set up the GitHub repo and put the dashboard online myself, following its steps."),
+p("<b>How it was checked.</b> I opened the live dashboard, filtered it to night orders and compared it with this report. Orders (29,343), average order value (₹475.08) and margin per order (−₹21.52) all matched. I also tested the city filter and opened the dashboard in an incognito window. My checks are in my_checks.md in the repo."),
+p("I also worked out the margin of one night order by hand (O0324040). My first try gave ₹13.43, because I added ₹5 instead of the ₹25 delivery fee. Corrected, it is ₹33.43, the same as the dashboard."),
+p("Claude also calculated all 12 answers a second time in separate pandas code (verify.py), which finds test orders by customer and city by store instead of using the same cleaning steps. All 12 match."),
 p("<b>Where it was wrong.</b> The first AI check of refunds joined refund rows to orders directly on order_id, because the data notes say they are linked that way. It matched <b>0 of 10,128</b> refunds. Looking at the rows showed that refund IDs end in “-R” (O0306630-R). Without that check, Q2 and Q9 would have shown zero refunds and still looked tidy. After removing the suffix, all 10,005 unique refunds match an order.")]
 # ---------- answers ----------
 A=["316,981 delivered orders","1. Bengaluru ₹3,21,23,771.74<br/>2. Mumbai ₹2,91,64,027.49<br/>3. Gurugram ₹1,70,17,372.66<br/>4. Hyderabad ₹1,68,15,852.52","16.89% (29,343 of 173,726)","Night ₹475.08<br/>Day ₹575.30","Night 80.31%<br/>Day 66.58%","Night −₹21.52<br/>Day ₹97.17","Hyderabad, −₹52.14 per night order","85.72% (7,687 of 8,968 customers)","Night 2.72%<br/>Day 1.81%","3,702 (3,579 order rows and 123 refund rows)","102,224","Free delivery 0.7467<br/>Control 0.6501<br/>Lift +14.85%"]
@@ -112,14 +125,14 @@ rows=[["Question and answer","Query (DuckDB SQL)"]]; parts=re.split(r"\n(?=-- Q\
 data=[[p(c,SB) for c in rows[0]]]
 for a_,t in zip(A,parts):
     ti,sql=t.strip().split("\n",1); code=html.escape(sql.strip()).replace("  ","&nbsp;&nbsp;").replace("\n","<br/>"); data.append([[p(html.escape(ti[3:]),SB),Spacer(1,2),p(a_,SM)],p(code,CD)])
-t=Table(data,colWidths=[48*mm,126*mm],repeatRows=1); t.setStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#eef3fb")),("LINEBELOW",(0,0),(-1,-1),.4,colors.HexColor("#d5d5d5")),("VALIGN",(0,0),(-1,-1),"TOP"),("TOPPADDING",(0,0),(-1,-1),2.5),("BOTTOMPADDING",(0,0),(-1,-1),3)])
+t=Table(data,colWidths=[48*mm,126*mm],repeatRows=1); t.setStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#eef3fb")),("LINEBELOW",(0,0),(-1,-1),.4,colors.HexColor("#d5d5d5")),("VALIGN",(0,0),(-1,-1),"TOP"),("TOPPADDING",(0,0),(-1,-1),5),("BOTTOMPADDING",(0,0),(-1,-1),7)])
 AN=[p("3. The 12 questions (M3)",H1),p("Queries run on the clean tables made by sql/01_clean.sql. Q2 and Q9 count a refund against the original order's time."),t]
 from reportlab.platypus.tableofcontents import TableOfContents
-DB=[p("5. Dashboard (M5)",H1),p("The live link is in the README of the repo. The dashboard is a Streamlit app that reads the same cleaned table as this report, so its numbers match the answers in section 3."),
+DB=[p("5. Dashboard (M5)",H1),p("Live link: <link href=\"https://zippto-night-owl-6xckvbsmdzbtsbbscxhgvj.streamlit.app/\" color=\"#1b64be\">zippto-night-owl-6xckvbsmdzbtsbbscxhgvj.streamlit.app</link>"),p("The dashboard is a Streamlit app that reads the same cleaned table as this report, so its numbers match the answers in section 3."),
 Image(str(root/"report/dashboard.png"),width=174*mm,height=174*mm*880/1300),p("Figure 3. Main dashboard page.",CAP),
 tbl([["What the brief asks for","Where it is"],["Orders, GMV, AOV, margin per order, repeat rate, on-time %","Six numbers at the top of the Dashboard tab"],["Filters: city, hour band, week, experiment group","One row above the numbers. They change every number, chart and table on that tab"],["Drill-down","Click a city to see its stores, then a store to see its orders"],["Extra tabs","Experiment, Decision and forecast, Ask the data"]],[70,104])]
-toc=TableOfContents(); toc.levelStyles=[PS("t1",parent=P_,alignment=0,fontSize=10,leading=19,spaceAfter=0)]; toc.dotsMinLevel=0
-FRONT=[p("Zippto Night Owl",PS("ti",parent=H1,fontSize=24,leading=30,spaceAfter=2)),p("Do midnight-to-4 AM orders burn cash or build a habit?",PS("su",parent=P_,alignment=0,fontSize=12,leading=17,textColor=colors.HexColor("#555555"),spaceAfter=4)),
+toc=TableOfContents(); toc.levelStyles=[PS("t1",parent=P_,alignment=0,fontSize=11.5,leading=20,spaceAfter=0)]; toc.dotsMinLevel=0
+FRONT=[p("Zippto Night Owl",PS("ti",parent=H1,fontSize=28,leading=34,spaceAfter=2)),p("Do midnight-to-4 AM orders burn cash or build a habit?",PS("su",parent=P_,alignment=0,fontSize=14,leading=19,textColor=colors.HexColor("#555555"),spaceAfter=4)),
 p("Ambika &nbsp;|&nbsp; India AI Open, Round 2, Data Analyst (Build) &nbsp;|&nbsp; December 2026",PS("by",parent=SM,textColor=colors.HexColor("#555555"),spaceAfter=14)),
 p("Summary",H2),p("Night orders lose ₹21.52 each, or ₹6.32 lakh over the 8 weeks since launch. Each order earns money before the night store cost, but Gurugram and Hyderabad are too quiet to cover that cost. Free delivery raised night orders by 14.9% overall, but the lift faded to zero by week 8 and it reduced margin."),
 p("<b>Decision:</b> end free night delivery, keep nights in Bengaluru and Mumbai with the ₹25 fee, and pause Gurugram and Hyderabad."),Spacer(1,4),
@@ -130,9 +143,10 @@ class Doc(BaseDocTemplate):
             k="s"+f.getPlainText()[0]; self.canv.bookmarkPage(k); self.canv.addOutlineEntry(f.getPlainText(),k); self.notify("TOCEntry",(0,html.escape(f.getPlainText()),self.page,k))
 def foot(c,d):
     c.setStrokeColor(colors.HexColor("#d5d5d5")); c.setLineWidth(.4); c.line(18*mm,14*mm,192*mm,14*mm)
-    c.setFont("D",7.5); c.setFillColor(colors.HexColor("#666666")); c.drawString(18*mm,10*mm,"Zippto Night Owl"); c.drawRightString(192*mm,10*mm,f"Page {d.page}")
+    c.setFont("D",9); c.setFillColor(colors.HexColor("#666666")); c.drawString(18*mm,10*mm,"Zippto Night Owl"); c.drawRightString(192*mm,10*mm,f"Page {d.page}")
+from reportlab.platypus.flowables import HRFlowable
 L=FRONT[:]
-for sec in (DQ,UE,AN,EX,DB,MEMO,AI,BO): L+=([PageBreak()] if sec is not BO else [Spacer(1,10)])+sec
-doc=Doc(str(root/"report/Zippto_Night_Owl_Report.pdf"),pagesize=A4,title="Zippto Night Owl Report",author="Ambika")
+for sec in (DQ,UE,AN,EX,DB,MEMO,AI,BO): L+=[PageBreak(),sec[0],HRFlowable(width="100%",thickness=1,color=NAVY,spaceBefore=0,spaceAfter=9)]+sec[1:]
+doc=Doc(str(root/"report/Zippto Night Owl Report.pdf"),pagesize=A4,title="Zippto Night Owl Report",author="Ambika")
 doc.addPageTemplates(PageTemplate(id="a",frames=[Frame(18*mm,18*mm,174*mm,264*mm,leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0)],onPage=foot))
 doc.multiBuild(L)
