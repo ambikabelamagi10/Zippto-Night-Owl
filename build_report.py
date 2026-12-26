@@ -7,6 +7,7 @@ from reportlab.lib import colors
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics; from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import *
+from reportlab.platypus.flowables import HRFlowable
 root=pathlib.Path(__file__).parent; X=json.load(open(root/"outputs/experiment.json")); B=json.load(open(root/"outputs/bonus.json")); E=X["effects"]
 fd=pathlib.Path(mpl.get_data_path())/"fonts/ttf"
 # Calibri on Windows, otherwise Carlito (same letter widths as Calibri), otherwise DejaVu Sans
@@ -132,8 +133,11 @@ DB=[p("5. Dashboard (M5)",H1),p("Live link: <link href=\"https://zippto-night-ow
 Image(str(root/"report/dashboard.png"),width=174*mm,height=174*mm*880/1300),p("Figure 3. Main dashboard page.",CAP),
 tbl([["What the brief asks for","Where it is"],["Orders, GMV, AOV, margin per order, repeat rate, on-time %","Six numbers at the top of the Dashboard tab"],["Filters: city, hour band, week, experiment group","One row above the numbers. They change every number, chart and table on that tab"],["Drill-down","Click a city to see its stores, then a store to see its orders"],["Extra tabs","Experiment, Decision and forecast, Ask the data"]],[70,104])]
 toc=TableOfContents(); toc.levelStyles=[PS("t1",parent=P_,alignment=0,fontSize=11.5,leading=20,spaceAfter=0)]; toc.dotsMinLevel=0
-FRONT=[p("Zippto Night Owl",PS("ti",parent=H1,fontSize=28,leading=34,spaceAfter=2)),p("Do midnight-to-4 AM orders burn cash or build a habit?",PS("su",parent=P_,alignment=0,fontSize=14,leading=19,textColor=colors.HexColor("#555555"),spaceAfter=4)),
-p("Ambika &nbsp;|&nbsp; India AI Open, Round 2, Data Analyst (Build) &nbsp;|&nbsp; December 2026",PS("by",parent=SM,textColor=colors.HexColor("#555555"),spaceAfter=14)),
+FRONT=[p("Zippto Night Delivery Analysis",PS("ti",parent=H1,fontSize=24,leading=30,spaceAfter=6)),
+p("<b>Submitted by:</b> Ambika",PS("by",parent=P_,alignment=0,spaceAfter=1)),
+p("<b>Contest:</b> India AI Open, Round 2 (Data Analyst)",PS("by2",parent=P_,alignment=0,spaceAfter=1)),
+p("<b>Date:</b> 26 December 2026",PS("by3",parent=P_,alignment=0,spaceAfter=8)),
+HRFlowable(width="100%",thickness=1,color=NAVY,spaceBefore=0,spaceAfter=8),
 p("Summary",H2),p("Night orders lose ₹21.52 each, or ₹6.32 lakh over the 8 weeks since launch. Each order earns money before the night store cost, but Gurugram and Hyderabad are too quiet to cover that cost. Free delivery raised night orders by 14.9% overall, but the lift faded to zero by week 8 and it reduced margin."),
 p("<b>Decision:</b> end free night delivery, keep nights in Bengaluru and Mumbai with the ₹25 fee, and pause Gurugram and Hyderabad."),Spacer(1,4),
 tbl([["Key number, since launch","Night","Day"],["Orders","29,343","144,383"],["Average order value","₹475.08","₹575.30"],["Margin per order","−₹21.52","₹97.17"],["On time (night promises 15 minutes, day 10)","80.31%","66.58%"],["Refund rate","2.72%","1.81%"]],[94,40,40],(1,2)),Spacer(1,14),p("Contents",H2),toc]
@@ -144,7 +148,6 @@ class Doc(BaseDocTemplate):
 def foot(c,d):
     c.setStrokeColor(colors.HexColor("#d5d5d5")); c.setLineWidth(.4); c.line(18*mm,14*mm,192*mm,14*mm)
     c.setFont("D",9); c.setFillColor(colors.HexColor("#666666")); c.drawString(18*mm,10*mm,"Zippto Night Owl"); c.drawRightString(192*mm,10*mm,f"Page {d.page}")
-from reportlab.platypus.flowables import HRFlowable
 L=FRONT[:]
 for sec in (DQ,UE,AN,EX,DB,MEMO,AI,BO): L+=[PageBreak(),sec[0],HRFlowable(width="100%",thickness=1,color=NAVY,spaceBefore=0,spaceAfter=9)]+sec[1:]
 doc=Doc(str(root/"report/Zippto Night Owl Report.pdf"),pagesize=A4,title="Zippto Night Owl Report",author="Ambika")
